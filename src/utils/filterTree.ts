@@ -21,8 +21,8 @@ export const OPERATOR_OPTIONS: Array<{ label: string; value: FilterOperator }> =
 ]
 
 export const COMBINATOR_OPTIONS: Array<{ label: string; value: FilterCombinator }> = [
-  { label: 'AND', value: 'and' },
-  { label: 'OR', value: 'or' },
+  { label: 'all', value: 'and' },
+  { label: 'any', value: 'or' },
 ]
 
 const VALUE_OPERATORS = new Set<FilterOperator>(['equals', 'startsWith', 'contains'])

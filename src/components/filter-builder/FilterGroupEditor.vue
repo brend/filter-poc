@@ -73,13 +73,14 @@ const toGroup = (node: FilterNode) => {
   <section class="group-card" :style="{ '--depth': String(depth) }">
     <div class="group-header">
       <div class="group-title-wrap">
-        <span class="group-title">Condition Group</span>
+        <span class="group-title">Product matches</span>
         <label class="sr-only" :for="`combinator-${group.id}`">Combinator</label>
         <select :id="`combinator-${group.id}`" v-model="combinatorModel" class="combinator-select">
           <option v-for="combinator in COMBINATOR_OPTIONS" :key="combinator.value" :value="combinator.value">
             {{ combinator.label }}
           </option>
         </select>
+        <span class="group-title">of these conditions</span>
       </div>
 
       <button v-if="removable" type="button" class="group-remove" @click="emit('remove')">Remove group</button>
