@@ -67,6 +67,31 @@ body {
   gap: 1rem;
 }
 
+.builder-header-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.language-select-wrap {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.language-select {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  min-height: 2rem;
+  background: #fff;
+  color: var(--ink);
+  padding: 0.2rem 0.45rem;
+  font: inherit;
+}
+
 .builder-header h1 {
   margin: 0;
   font-size: clamp(1.35rem, 2vw, 1.8rem);
@@ -234,6 +259,7 @@ body {
 
 .control:focus,
 .combinator-select:focus,
+.language-select:focus,
 button:focus {
   outline: 2px solid #5fa890;
   outline-offset: 1px;
@@ -392,6 +418,14 @@ pre {
 
   .group-header {
     flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .builder-header {
+    flex-direction: column;
+  }
+
+  .builder-header-side {
     align-items: flex-start;
   }
 

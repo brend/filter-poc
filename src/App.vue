@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import FilterBuilder from './components/filter-builder/FilterBuilder.vue'
+import { gt } from './i18n'
 import type { FieldMeta, FilterGroup, FilterGroupInput } from './types/filter'
 
 const fields: FieldMeta[] = [
@@ -80,26 +81,26 @@ const resetDraft = () => {
 
     <aside class="output-panel">
       <section class="panel-block">
-        <h2>Integration controls</h2>
+        <h2>{{ gt('TITLE_INTEGRATION_CONTROLS') }}</h2>
         <div class="button-row">
-          <button type="button" class="primary-button" :disabled="!canSave" @click="saveFilter">Save filter</button>
-          <button type="button" class="secondary-button" @click="loadHydrationExample">Load existing JSON</button>
-          <button type="button" class="ghost-button" @click="resetDraft">Reset draft</button>
+          <button type="button" class="primary-button" :disabled="!canSave" @click="saveFilter">{{ gt('BUTTON_SAVE_FILTER') }}</button>
+          <button type="button" class="secondary-button" @click="loadHydrationExample">{{ gt('BUTTON_LOAD_EXISTING_JSON') }}</button>
+          <button type="button" class="ghost-button" @click="resetDraft">{{ gt('BUTTON_RESET_DRAFT') }}</button>
         </div>
         <p class="meta-text">
-          Save is enabled only when the filter is valid. Draft JSON still updates continuously.
+          {{ gt('TEXT_SAVE_HINT') }}
         </p>
-        <p v-if="savedAt" class="meta-text">Last save at {{ savedAt }}</p>
+        <p v-if="savedAt" class="meta-text">{{ gt('TEXT_LAST_SAVE_AT') }} {{ savedAt }}</p>
       </section>
 
       <section class="panel-block">
-        <h2>Live draft JSON</h2>
+        <h2>{{ gt('TITLE_LIVE_DRAFT_JSON') }}</h2>
         <pre>{{ liveJson }}</pre>
       </section>
 
       <section class="panel-block">
-        <h2>Saved snapshot</h2>
-        <pre>{{ savedSnapshot ?? 'Nothing saved yet.' }}</pre>
+        <h2>{{ gt('TITLE_SAVED_SNAPSHOT') }}</h2>
+        <pre>{{ savedSnapshot ?? gt('TEXT_NOTHING_SAVED_YET') }}</pre>
       </section>
     </aside>
   </main>

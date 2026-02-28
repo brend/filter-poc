@@ -1,3 +1,5 @@
+import type { UiTextKey } from '../i18n/uiTextKeys'
+
 export type FilterOperator = 'equals' | 'startsWith' | 'contains' | 'isNull' | 'isNotNull'
 
 export type FilterCombinator = 'and' | 'or'
@@ -44,12 +46,12 @@ export type FilterNodeInput = FilterGroupInput | FilterRuleInput
 
 export type ValidationResult = {
   valid: boolean
-  nodeErrors: Record<string, string[]>
+  nodeErrors: Record<string, UiTextKey[]>
 }
 
 export type FilterTemplate = {
   id: string
-  name: string
-  description: string
+  nameKey: UiTextKey
+  descriptionKey: UiTextKey
   create: (fields: FieldMeta[]) => FilterGroup
 }

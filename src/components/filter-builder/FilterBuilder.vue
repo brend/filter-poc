@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useI18nUi } from '../../i18n'
+import type { SupportedLanguage } from '../../i18n'
 import FilterGroupEditor from './FilterGroupEditor.vue'
 import type { FieldMeta, FilterGroup, FilterGroupInput } from '../../types/filter'
 import { FILTER_TEMPLATES, cloneGroup, normalizeRootGroup, validateGroup } from '../../utils/filterTree'
@@ -18,6 +20,15 @@ const emit = defineEmits<{
   'update:modelValue': [value: FilterGroup]
   'valid-change': [value: boolean]
 }>()
+
+const { gt, language, setLanguage, languageOptions } = useI18nUi()
+
+const selectedLanguage = computed({
+  get: () => language.value,
+  set: (nextLanguage: SupportedLanguage) => {
+    setLanguage(nextLanguage)
+  },
+})
 
 const draft = ref<FilterGroup>(normalizeRootGroup(props.modelValue, props.fields))
 const skipDraftEmit = ref(false)
@@ -74,7 +85,7 @@ const applyTemplate = (templateId: string) => {
 }
 
 const validityLabel = computed(() => {
-  return validation.value.valid ? 'Ready to save' : 'Incomplete filter'
+  return validation.value.valid ? gt('STATUS_READY_TO_SAVE') : gt('STATUS_INCOMPLETE_FILTER')
 })
 </script>
 
@@ -82,18 +93,30 @@ const validityLabel = computed(() => {
   <section class="builder-shell">
     <header class="builder-header">
       <div>
-        <h1>Filter Builder</h1>
-        <p>Compose nested filters visually and export the predicate tree as JSON.</p>
+        <h1>{{ gt('TITLE_FILTER_BUILDER') }}</h1>
+        <p>{{ gt('DESCRIPTION_FILTER_BUILDER') }}</p>
       </div>
-      <div class="status-pill" :class="{ valid: validation.valid, invalid: !validation.valid }">
-        {{ validityLabel }}
+
+      <div class="builder-header-side">
+        <label class="language-select-wrap">
+          <span>{{ gt('LABEL_LANGUAGE') }}</span>
+          <select v-model="selectedLanguage" class="language-select">
+            <option v-for="option in languageOptions" :key="option.value" :value="option.value">
+              {{ option.label }}
+            </option>
+          </select>
+        </label>
+
+        <div class="status-pill" :class="{ valid: validation.valid, invalid: !validation.valid }">
+          {{ validityLabel }}
+        </div>
       </div>
     </header>
 
     <section class="template-panel">
       <div class="template-title-wrap">
-        <h2>Quick templates</h2>
-        <p>Start from common filter patterns and then customize.</p>
+        <h2>{{ gt('TITLE_QUICK_TEMPLATES') }}</h2>
+        <p>{{ gt('DESCRIPTION_QUICK_TEMPLATES') }}</p>
       </div>
       <div class="template-grid">
         <button
@@ -103,14 +126,14 @@ const validityLabel = computed(() => {
           class="template-card"
           @click="applyTemplate(template.id)"
         >
-          <strong>{{ template.name }}</strong>
-          <span>{{ template.description }}</span>
+          <strong>{{ gt(template.nameKey) }}</strong>
+          <span>{{ gt(template.descriptionKey) }}</span>
         </button>
       </div>
     </section>
 
     <div v-if="fields.length === 0" class="empty-fields-state">
-      Add at least one field in `fields` to start building rules.
+      {{ gt('EMPTY_FIELDS_STATE') }}
     </div>
 
     <FilterGroupEditor

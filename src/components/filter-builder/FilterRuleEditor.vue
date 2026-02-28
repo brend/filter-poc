@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { gt } from '../../i18n'
+import type { UiTextKey } from '../../i18n/uiTextKeys'
 import type { FieldMeta, FilterRule } from '../../types/filter'
 import { OPERATOR_OPTIONS, operatorRequiresValue } from '../../utils/filterTree'
 
 const props = defineProps<{
   rule: FilterRule
   fields: FieldMeta[]
-  errors: string[]
+  errors: UiTextKey[]
 }>()
 
 const emit = defineEmits<{
@@ -54,38 +56,38 @@ const showValueInput = computed(() => operatorRequiresValue(props.rule.operator)
 <template>
   <div class="rule-card" :class="{ 'has-errors': errors.length > 0 }">
     <div class="rule-row">
-      <label class="sr-only" :for="`field-${rule.id}`">Field</label>
+      <label class="sr-only" :for="`field-${rule.id}`">{{ gt('LABEL_FIELD') }}</label>
       <select :id="`field-${rule.id}`" v-model="selectedField" class="control control-field">
-        <option value="">Select field</option>
+        <option value="">{{ gt('PLACEHOLDER_SELECT_FIELD') }}</option>
         <option v-for="field in fields" :key="field.featureId" :value="String(field.featureId)">
           {{ field.featureName }}
         </option>
       </select>
 
-      <label class="sr-only" :for="`operator-${rule.id}`">Operator</label>
+      <label class="sr-only" :for="`operator-${rule.id}`">{{ gt('LABEL_OPERATOR') }}</label>
       <select :id="`operator-${rule.id}`" v-model="selectedOperator" class="control control-operator">
-        <option value="">Select operator</option>
+        <option value="">{{ gt('PLACEHOLDER_SELECT_OPERATOR') }}</option>
         <option v-for="operator in OPERATOR_OPTIONS" :key="operator.value" :value="operator.value">
-          {{ operator.label }}
+          {{ gt(operator.labelKey) }}
         </option>
       </select>
 
-      <label v-if="showValueInput" class="sr-only" :for="`value-${rule.id}`">Value</label>
+      <label v-if="showValueInput" class="sr-only" :for="`value-${rule.id}`">{{ gt('LABEL_VALUE') }}</label>
       <input
         v-if="showValueInput"
         :id="`value-${rule.id}`"
         v-model="valueModel"
         type="text"
         class="control control-value"
-        placeholder="Enter value"
+        :placeholder="gt('PLACEHOLDER_ENTER_VALUE')"
       />
-      <div v-else class="null-value-state">No value needed</div>
+      <div v-else class="null-value-state">{{ gt('LABEL_NO_VALUE_NEEDED') }}</div>
 
-      <button type="button" class="rule-remove" @click="emit('remove')">Remove</button>
+      <button type="button" class="rule-remove" @click="emit('remove')">{{ gt('BUTTON_REMOVE_RULE') }}</button>
     </div>
 
     <ul v-if="errors.length > 0" class="error-list">
-      <li v-for="error in errors" :key="error">{{ error }}</li>
+      <li v-for="error in errors" :key="error">{{ gt(error) }}</li>
     </ul>
   </div>
 </template>

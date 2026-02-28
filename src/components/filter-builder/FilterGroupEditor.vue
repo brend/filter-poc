@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { gt } from '../../i18n'
+import type { UiTextKey } from '../../i18n/uiTextKeys'
 import FilterRuleEditor from './FilterRuleEditor.vue'
 import type { FieldMeta, FilterGroup, FilterNode, FilterRule } from '../../types/filter'
 import { COMBINATOR_OPTIONS, createGroup, createRule } from '../../utils/filterTree'
@@ -11,7 +13,7 @@ defineOptions({
 const props = defineProps<{
   group: FilterGroup
   fields: FieldMeta[]
-  nodeErrors: Record<string, string[]>
+  nodeErrors: Record<string, UiTextKey[]>
   depth: number
   removable: boolean
 }>()
@@ -73,21 +75,23 @@ const toGroup = (node: FilterNode) => {
   <section class="group-card" :style="{ '--depth': String(depth) }">
     <div class="group-header">
       <div class="group-title-wrap">
-        <span class="group-title">Product matches</span>
-        <label class="sr-only" :for="`combinator-${group.id}`">Combinator</label>
+        <span class="group-title">{{ gt('LABEL_GROUP_MATCHES_PREFIX') }}</span>
+        <label class="sr-only" :for="`combinator-${group.id}`">{{ gt('LABEL_COMBINATOR') }}</label>
         <select :id="`combinator-${group.id}`" v-model="combinatorModel" class="combinator-select">
           <option v-for="combinator in COMBINATOR_OPTIONS" :key="combinator.value" :value="combinator.value">
-            {{ combinator.label }}
+            {{ gt(combinator.labelKey) }}
           </option>
         </select>
-        <span class="group-title">of these conditions</span>
+        <span class="group-title">{{ gt('LABEL_GROUP_MATCHES_SUFFIX') }}</span>
       </div>
 
-      <button v-if="removable" type="button" class="group-remove" @click="emit('remove')">Remove group</button>
+      <button v-if="removable" type="button" class="group-remove" @click="emit('remove')">
+        {{ gt('BUTTON_REMOVE_GROUP') }}
+      </button>
     </div>
 
     <ul v-if="groupErrors.length > 0" class="error-list">
-      <li v-for="error in groupErrors" :key="error">{{ error }}</li>
+      <li v-for="error in groupErrors" :key="error">{{ gt(error) }}</li>
     </ul>
 
     <div class="group-children">
@@ -115,8 +119,8 @@ const toGroup = (node: FilterNode) => {
     </div>
 
     <div class="group-actions">
-      <button type="button" class="secondary-action" @click="addRule">Add rule</button>
-      <button type="button" class="secondary-action" @click="addGroup">Add group</button>
+      <button type="button" class="secondary-action" @click="addRule">{{ gt('BUTTON_ADD_RULE') }}</button>
+      <button type="button" class="secondary-action" @click="addGroup">{{ gt('BUTTON_ADD_GROUP') }}</button>
     </div>
   </section>
 </template>

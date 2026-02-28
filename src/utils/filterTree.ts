@@ -11,18 +11,19 @@ import type {
   FilterTemplate,
   ValidationResult,
 } from '../types/filter'
+import type { UiTextKey } from '../i18n/uiTextKeys'
 
-export const OPERATOR_OPTIONS: Array<{ label: string; value: FilterOperator }> = [
-  { label: 'is equal to', value: 'equals' },
-  { label: 'starts with', value: 'startsWith' },
-  { label: 'contains', value: 'contains' },
-  { label: 'is null', value: 'isNull' },
-  { label: 'is not null', value: 'isNotNull' },
+export const OPERATOR_OPTIONS: Array<{ labelKey: UiTextKey; value: FilterOperator }> = [
+  { labelKey: 'OPERATOR_EQUALS', value: 'equals' },
+  { labelKey: 'OPERATOR_STARTS_WITH', value: 'startsWith' },
+  { labelKey: 'OPERATOR_CONTAINS', value: 'contains' },
+  { labelKey: 'OPERATOR_IS_NULL', value: 'isNull' },
+  { labelKey: 'OPERATOR_IS_NOT_NULL', value: 'isNotNull' },
 ]
 
-export const COMBINATOR_OPTIONS: Array<{ label: string; value: FilterCombinator }> = [
-  { label: 'all', value: 'and' },
-  { label: 'any', value: 'or' },
+export const COMBINATOR_OPTIONS: Array<{ labelKey: UiTextKey; value: FilterCombinator }> = [
+  { labelKey: 'COMBINATOR_ALL', value: 'and' },
+  { labelKey: 'COMBINATOR_ANY', value: 'or' },
 ]
 
 const VALUE_OPERATORS = new Set<FilterOperator>(['equals', 'startsWith', 'contains'])
@@ -163,36 +164,36 @@ export const normalizeRootGroup = (
   return normalizeGroup(input, fields)
 }
 
-const addError = (nodeErrors: Record<string, string[]>, nodeId: string, message: string) => {
+const addError = (nodeErrors: Record<string, UiTextKey[]>, nodeId: string, messageKey: UiTextKey) => {
   if (!nodeErrors[nodeId]) {
     nodeErrors[nodeId] = []
   }
 
-  nodeErrors[nodeId].push(message)
+  nodeErrors[nodeId].push(messageKey)
 }
 
-const validateRule = (rule: FilterRule, nodeErrors: Record<string, string[]>) => {
+const validateRule = (rule: FilterRule, nodeErrors: Record<string, UiTextKey[]>) => {
   if (!rule.field) {
-    addError(nodeErrors, rule.id, 'Choose a field.')
+    addError(nodeErrors, rule.id, 'ERROR_CHOOSE_FIELD')
   }
 
   if (!rule.operator) {
-    addError(nodeErrors, rule.id, 'Choose an operator.')
+    addError(nodeErrors, rule.id, 'ERROR_CHOOSE_OPERATOR')
   }
 
   if (operatorRequiresValue(rule.operator) && (!rule.value || rule.value.trim().length === 0)) {
-    addError(nodeErrors, rule.id, 'Enter a value.')
+    addError(nodeErrors, rule.id, 'ERROR_ENTER_VALUE')
   }
 }
 
-const validateNode = (node: FilterNode, nodeErrors: Record<string, string[]>) => {
+const validateNode = (node: FilterNode, nodeErrors: Record<string, UiTextKey[]>) => {
   if (node.type === 'rule') {
     validateRule(node, nodeErrors)
     return
   }
 
   if (node.children.length === 0) {
-    addError(nodeErrors, node.id, 'Add at least one condition to this group.')
+    addError(nodeErrors, node.id, 'ERROR_GROUP_NEEDS_CONDITION')
     return
   }
 
@@ -200,7 +201,7 @@ const validateNode = (node: FilterNode, nodeErrors: Record<string, string[]>) =>
 }
 
 export const validateGroup = (group: FilterGroup): ValidationResult => {
-  const nodeErrors: Record<string, string[]> = {}
+  const nodeErrors: Record<string, UiTextKey[]> = {}
   validateNode(group, nodeErrors)
 
   return {
@@ -235,14 +236,14 @@ const createRuleWith = (
 export const FILTER_TEMPLATES: FilterTemplate[] = [
   {
     id: 'empty-group',
-    name: 'Blank builder',
-    description: 'Start with one empty rule in an AND group.',
+    nameKey: 'TEMPLATE_BLANK_NAME',
+    descriptionKey: 'TEMPLATE_BLANK_DESCRIPTION',
     create: (fields) => createGroup('and', [createRule(fields[0] ?? null)]),
   },
   {
     id: 'color-blue-red',
-    name: 'Color blue or red',
-    description: 'Creates a nested OR group for two color values.',
+    nameKey: 'TEMPLATE_COLOR_NAME',
+    descriptionKey: 'TEMPLATE_COLOR_DESCRIPTION',
     create: (fields) => {
       const colorField = findByFeatureHint(fields, ['color']) ?? fields[0] ?? null
 
@@ -256,8 +257,8 @@ export const FILTER_TEMPLATES: FilterTemplate[] = [
   },
   {
     id: 'product-id-89',
-    name: 'Product ID starts with 89',
-    description: 'Adds one rule commonly used for product prefixes.',
+    nameKey: 'TEMPLATE_PRODUCT_ID_NAME',
+    descriptionKey: 'TEMPLATE_PRODUCT_ID_DESCRIPTION',
     create: (fields) => {
       const productField = findByFeatureHint(fields, ['product', 'id']) ?? fields[0] ?? null
 
