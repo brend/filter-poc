@@ -84,6 +84,130 @@ export const cloneGroup = (group: FilterGroup): FilterGroup => {
   return cloneNode(group) as FilterGroup
 }
 
+const removeRuleById = (
+  group: FilterGroup,
+  ruleId: string,
+): {
+  group: FilterGroup
+  removedRule: FilterRule | null
+  sourceGroupId: string | null
+  sourceIndex: number | null
+} => {
+  let removedRule: FilterRule | null = null
+  let sourceGroupId: string | null = null
+  let sourceIndex: number | null = null
+  const nextChildren: FilterNode[] = []
+
+  for (const [index, child] of group.children.entries()) {
+    if (!removedRule && child.type === 'rule' && child.id === ruleId) {
+      removedRule = child
+      sourceGroupId = group.id
+      sourceIndex = index
+      continue
+    }
+
+    if (!removedRule && child.type === 'group') {
+      const next = removeRuleById(child, ruleId)
+      if (next.removedRule) {
+        removedRule = next.removedRule
+        sourceGroupId = next.sourceGroupId
+        sourceIndex = next.sourceIndex
+      }
+      nextChildren.push(next.group)
+      continue
+    }
+
+    nextChildren.push(child)
+  }
+
+  return {
+    group: {
+      ...group,
+      children: nextChildren,
+    },
+    removedRule,
+    sourceGroupId,
+    sourceIndex,
+  }
+}
+
+const insertRuleIntoGroup = (
+  group: FilterGroup,
+  targetGroupId: string,
+  rule: FilterRule,
+  targetIndex: number,
+): { group: FilterGroup; inserted: boolean } => {
+  if (group.id === targetGroupId) {
+    const nextIndex = Math.max(0, Math.min(targetIndex, group.children.length))
+    const nextChildren = [...group.children]
+    nextChildren.splice(nextIndex, 0, rule)
+
+    return {
+      group: {
+        ...group,
+        children: nextChildren,
+      },
+      inserted: true,
+    }
+  }
+
+  let inserted = false
+  const nextChildren = group.children.map((child) => {
+    if (inserted || child.type === 'rule') {
+      return child
+    }
+
+    const next = insertRuleIntoGroup(child, targetGroupId, rule, targetIndex)
+    if (next.inserted) {
+      inserted = true
+    }
+    return next.group
+  })
+
+  return {
+    group: {
+      ...group,
+      children: nextChildren,
+    },
+    inserted,
+  }
+}
+
+export const moveRuleToGroup = (
+  root: FilterGroup,
+  ruleId: string,
+  targetGroupId: string,
+  targetIndex?: number,
+): FilterGroup => {
+  if (!ruleId || !targetGroupId) {
+    return root
+  }
+
+  const removal = removeRuleById(root, ruleId)
+  if (!removal.removedRule) {
+    return root
+  }
+
+  const fallbackTargetIndex = Number.MAX_SAFE_INTEGER
+  const requestedTargetIndex = Number.isInteger(targetIndex) ? (targetIndex as number) : fallbackTargetIndex
+
+  let adjustedTargetIndex = requestedTargetIndex
+  if (
+    removal.sourceGroupId === targetGroupId &&
+    removal.sourceIndex !== null &&
+    removal.sourceIndex < requestedTargetIndex
+  ) {
+    adjustedTargetIndex = requestedTargetIndex - 1
+  }
+
+  const insertion = insertRuleIntoGroup(removal.group, targetGroupId, removal.removedRule, adjustedTargetIndex)
+  if (!insertion.inserted) {
+    return root
+  }
+
+  return insertion.group
+}
+
 const isKnownOperator = (value: unknown): value is FilterOperator => {
   return OPERATOR_OPTIONS.some((option) => option.value === value)
 }

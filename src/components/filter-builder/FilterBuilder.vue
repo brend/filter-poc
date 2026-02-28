@@ -4,7 +4,7 @@ import { useI18nUi } from '../../i18n'
 import type { SupportedLanguage } from '../../i18n'
 import FilterGroupEditor from './FilterGroupEditor.vue'
 import type { FieldMeta, FilterGroup, FilterGroupInput } from '../../types/filter'
-import { FILTER_TEMPLATES, cloneGroup, normalizeRootGroup, validateGroup } from '../../utils/filterTree'
+import { FILTER_TEMPLATES, cloneGroup, moveRuleToGroup, normalizeRootGroup, validateGroup } from '../../utils/filterTree'
 
 const props = withDefaults(
   defineProps<{
@@ -33,6 +33,9 @@ const selectedLanguage = computed({
 const draft = ref<FilterGroup>(normalizeRootGroup(props.modelValue, props.fields))
 const skipDraftEmit = ref(false)
 const lastEmittedValid = ref<boolean | null>(null)
+const draggedRuleId = ref<string | null>(null)
+const dropTargetGroupId = ref<string | null>(null)
+const dropTargetIndex = ref<number | null>(null)
 
 watch(
   () => [props.modelValue, props.fields] as const,
@@ -82,6 +85,34 @@ const applyTemplate = (templateId: string) => {
   }
 
   setDraft(template.create(props.fields))
+}
+
+const onRuleDragStart = (ruleId: string) => {
+  draggedRuleId.value = ruleId
+}
+
+const onRuleDragEnd = () => {
+  draggedRuleId.value = null
+  dropTargetGroupId.value = null
+  dropTargetIndex.value = null
+}
+
+const onDragOverInsertPosition = (groupId: string, index: number) => {
+  if (!draggedRuleId.value) {
+    return
+  }
+
+  dropTargetGroupId.value = groupId
+  dropTargetIndex.value = index
+}
+
+const onDropRuleToPosition = (groupId: string, index: number) => {
+  if (!draggedRuleId.value) {
+    return
+  }
+
+  setDraft(moveRuleToGroup(draft.value, draggedRuleId.value, groupId, index))
+  onRuleDragEnd()
 }
 
 const validityLabel = computed(() => {
@@ -143,7 +174,14 @@ const validityLabel = computed(() => {
       :node-errors="validation.nodeErrors"
       :depth="0"
       :removable="false"
+      :dragged-rule-id="draggedRuleId"
+      :drop-target-group-id="dropTargetGroupId"
+      :drop-target-index="dropTargetIndex"
       @update="setDraft"
+      @start-rule-drag="onRuleDragStart"
+      @end-rule-drag="onRuleDragEnd"
+      @drag-over-insert-position="onDragOverInsertPosition"
+      @drop-rule-to-position="onDropRuleToPosition"
     />
   </section>
 </template>

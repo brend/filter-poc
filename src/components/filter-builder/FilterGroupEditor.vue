@@ -16,11 +16,18 @@ const props = defineProps<{
   nodeErrors: Record<string, UiTextKey[]>
   depth: number
   removable: boolean
+  draggedRuleId: string | null
+  dropTargetGroupId: string | null
+  dropTargetIndex: number | null
 }>()
 
 const emit = defineEmits<{
   update: [group: FilterGroup]
   remove: []
+  'start-rule-drag': [ruleId: string]
+  'end-rule-drag': []
+  'drag-over-insert-position': [groupId: string, index: number]
+  'drop-rule-to-position': [groupId: string, index: number]
 }>()
 
 const groupErrors = computed(() => props.nodeErrors[props.group.id] ?? [])
@@ -69,6 +76,38 @@ const isRule = (node: FilterNode): node is FilterRule => {
 const toGroup = (node: FilterNode) => {
   return node as FilterGroup
 }
+
+const onDragOverPosition = (index: number) => {
+  if (!props.draggedRuleId) {
+    return
+  }
+
+  emit('drag-over-insert-position', props.group.id, index)
+}
+
+const onDropPosition = (index: number) => {
+  if (!props.draggedRuleId) {
+    return
+  }
+
+  emit('drop-rule-to-position', props.group.id, index)
+}
+
+const isActiveDropPosition = (index: number) => {
+  return (
+    props.draggedRuleId !== null &&
+    props.dropTargetGroupId === props.group.id &&
+    props.dropTargetIndex === index
+  )
+}
+
+const forwardDragOverInsertPosition = (groupId: string, index: number) => {
+  emit('drag-over-insert-position', groupId, index)
+}
+
+const forwardDropRuleToPosition = (groupId: string, index: number) => {
+  emit('drop-rule-to-position', groupId, index)
+}
 </script>
 
 <template>
@@ -94,8 +133,19 @@ const toGroup = (node: FilterNode) => {
       <li v-for="error in groupErrors" :key="error">{{ gt(error) }}</li>
     </ul>
 
-    <div class="group-children">
-      <template v-for="child in group.children" :key="child.id">
+    <div
+      class="group-children"
+      :class="{ 'is-drop-target': dropTargetGroupId === group.id && draggedRuleId !== null }"
+    >
+      <template v-for="(child, index) in group.children" :key="child.id">
+        <div
+          v-show="draggedRuleId !== null"
+          class="drop-position"
+          :class="{ 'is-active': isActiveDropPosition(index) }"
+          @dragover.prevent.stop="onDragOverPosition(index)"
+          @drop.prevent.stop="onDropPosition(index)"
+        />
+
         <FilterRuleEditor
           v-if="isRule(child)"
           :rule="child"
@@ -103,6 +153,8 @@ const toGroup = (node: FilterNode) => {
           :errors="nodeErrors[child.id] ?? []"
           @update="updateChild(child.id, $event)"
           @remove="removeChild(child.id)"
+          @drag-start="emit('start-rule-drag', $event)"
+          @drag-end="emit('end-rule-drag')"
         />
 
         <FilterGroupEditor
@@ -112,10 +164,25 @@ const toGroup = (node: FilterNode) => {
           :node-errors="nodeErrors"
           :depth="depth + 1"
           :removable="true"
+          :dragged-rule-id="draggedRuleId"
+          :drop-target-group-id="dropTargetGroupId"
+          :drop-target-index="dropTargetIndex"
           @update="updateChild(child.id, $event)"
           @remove="removeChild(child.id)"
+          @start-rule-drag="emit('start-rule-drag', $event)"
+          @end-rule-drag="emit('end-rule-drag')"
+          @drag-over-insert-position="forwardDragOverInsertPosition"
+          @drop-rule-to-position="forwardDropRuleToPosition"
         />
       </template>
+
+      <div
+        v-show="draggedRuleId !== null"
+        class="drop-position"
+        :class="{ 'is-active': isActiveDropPosition(group.children.length) }"
+        @dragover.prevent.stop="onDragOverPosition(group.children.length)"
+        @drop.prevent.stop="onDropPosition(group.children.length)"
+      />
     </div>
 
     <div class="group-actions">

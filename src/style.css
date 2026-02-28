@@ -220,11 +220,63 @@ body {
   gap: 0.65rem;
 }
 
+.group-children.is-drop-target {
+  border-radius: var(--radius-sm);
+  outline: 1px dashed #8cb8a8;
+  outline-offset: 2px;
+}
+
+.drop-position {
+  height: 0.55rem;
+  border-radius: 999px;
+  border: 1px dashed #c4d6cd;
+  background: rgba(121, 164, 147, 0.1);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.drop-position.is-active {
+  border-color: #1a8f6a;
+  background: rgba(26, 143, 106, 0.28);
+}
+
 .rule-card {
   border: 1px solid #d8dfd2;
   border-radius: var(--radius-sm);
   background: var(--panel-soft);
   padding: 0.65rem;
+}
+
+.rule-card:active {
+  cursor: grabbing;
+}
+
+.rule-content {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 0.55rem;
+}
+
+.rule-grip {
+  width: 0.75rem;
+  min-height: 2.25rem;
+  border-radius: 999px;
+  opacity: 0.65;
+  cursor: grab;
+  -webkit-user-drag: element;
+  -webkit-user-select: none;
+  user-select: none;
+  background-image: radial-gradient(circle, #95a7a0 1.1px, transparent 1.1px);
+  background-size: 5px 5px;
+  background-position: center;
+}
+
+.rule-grip:active {
+  cursor: grabbing;
+}
+
+.rule-card:hover .rule-grip {
+  opacity: 0.9;
 }
 
 .rule-card.has-errors {
@@ -414,6 +466,16 @@ pre {
 
   .rule-row {
     grid-template-columns: 1fr;
+  }
+
+  .rule-content {
+    grid-template-columns: 1fr;
+  }
+
+  .rule-grip {
+    width: 100%;
+    min-height: 0.55rem;
+    background-size: 7px 7px;
   }
 
   .group-header {
